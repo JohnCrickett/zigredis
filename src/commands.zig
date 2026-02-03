@@ -39,6 +39,8 @@ pub const CommandHandler = struct {
             return self.exists(cmd_array);
         } else if (std.ascii.eqlIgnoreCase(cmd_array[0].bulk_string, "DEL")) {
             return self.del(cmd_array);
+        } else if (std.ascii.eqlIgnoreCase(cmd_array[0].bulk_string, "INFO")) {
+            return self.info(cmd_array);
         } else {
             return error.UnknownCommand;
         }
@@ -137,6 +139,14 @@ pub const CommandHandler = struct {
         return resp2.Serializer.serializeInteger(
             self.allocator,
             if (deleted) 1 else 0,
+        ) catch return error.InvalidArgument;
+    }
+
+    fn info(self: CommandHandler, _: []resp2.RespValue) CommandError![]u8 {
+        const info_str = "# Server\nzigredis:1.0.0\nredis_mode:standalone\n";
+        return resp2.Serializer.serializeBulkString(
+            self.allocator,
+            info_str,
         ) catch return error.InvalidArgument;
     }
 };
